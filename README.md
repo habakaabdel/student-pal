@@ -2,7 +2,9 @@
 
 Paste your course outlines once, get your whole semester organized: every assignment, test, and lab as one item with a date, a weight, and a type.
 
-Live at [student-pal.netlify.app](https://student-pal.netlify.app). First product feature of the student portal line at Alignment Integration, and the page the "Student portal" tile on alignmentandintegration.com opens.
+Live at [student-pal.netlify.app](https://student-pal.netlify.app). First product feature of the student portal line at Alignment Integration.
+
+The "Student portal" tile on alignmentandintegration.com used to open this page. Since 2026-07-27 it opens [pocket-student.netlify.app](https://pocket-student.netlify.app) instead, the fuller clickable demo with the hold-to-talk mic. Nothing public links here at the moment; this is the working product build, not the shop window.
 
 ## Stack
 
