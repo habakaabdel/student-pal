@@ -32,13 +32,30 @@ function fmtDate(iso) {
   return d.toLocaleDateString("en-CA", { weekday: "short", month: "short", day: "numeric" });
 }
 
-// The API returns each course's graded items under `assessments`.
-function assessmentsOf(course) {
-  return course.assessments || [];
+// The API returns one flat `assessments` array; each entry carries its own course.
+// Group them back into courses here, preserving the order the courses first appear.
+function groupByCourse(assessments) {
+  const groups = [];
+  const byKey = new Map();
+  for (const item of assessments) {
+    const key = item.course_code || item.course_name || "Course";
+    let group = byKey.get(key);
+    if (!group) {
+      group = { code: item.course_code || "", name: item.course_name || "", items: [] };
+      byKey.set(key, group);
+      groups.push(group);
+    }
+    group.items.push(item);
+  }
+  return groups;
 }
 
-function courseWeight(course) {
-  return assessmentsOf(course).reduce((sum, it) => sum + (it.weight || 0), 0);
+function courseLabel(item) {
+  return item.course_code || item.course_name || "Course";
+}
+
+function totalWeight(items) {
+  return items.reduce((sum, it) => sum + (it.weight || 0), 0);
 }
 
 /* ---------- phone preview: a sample of what comes back ---------- */
@@ -135,32 +152,18 @@ export default function App() {
     });
   }
 
-  const timeline = useMemo(() => {
-    if (!semester) return [];
-    const rows = [];
-    for (const course of semester.courses) {
-      for (const item of assessmentsOf(course)) {
-        rows.push({ ...item, course: course.code || course.name });
-      }
-    }
-    return rows.filter((r) => r.date).sort((a, b) => a.date.localeCompare(b.date));
-  }, [semester]);
+  const assessments = useMemo(() => semester?.assessments || [], [semester]);
 
-  const undated = useMemo(() => {
-    if (!semester) return [];
-    const rows = [];
-    for (const course of semester.courses) {
-      for (const item of assessmentsOf(course)) {
-        if (!item.date) rows.push({ ...item, course: course.code || course.name });
-      }
-    }
-    return rows;
-  }, [semester]);
-
-  const totalItems = useMemo(
-    () => (semester ? semester.courses.reduce((n, c) => n + assessmentsOf(c).length, 0) : 0),
-    [semester],
+  const timeline = useMemo(
+    () => assessments.filter((r) => r.date).sort((a, b) => a.date.localeCompare(b.date)),
+    [assessments],
   );
+
+  const undated = useMemo(() => assessments.filter((r) => !r.date), [assessments]);
+
+  const courses = useMemo(() => groupByCourse(assessments), [assessments]);
+
+  const totalItems = assessments.length;
 
   async function handleFile(e) {
     const file = e.target.files?.[0];
@@ -290,8 +293,8 @@ export default function App() {
                 <div className="results-bar">
                   <h3>Your semester</h3>
                   <span className="sum">
-                    {totalItems} item{totalItems === 1 ? "" : "s"} across {semester.courses.length}{" "}
-                    course{semester.courses.length === 1 ? "" : "s"}
+                    {totalItems} item{totalItems === 1 ? "" : "s"} across {courses.length}{" "}
+                    course{courses.length === 1 ? "" : "s"}
                   </span>
                   <button className="ghost" onClick={() => { setSemester(null); setError(""); }}>
                     Start over
@@ -316,7 +319,7 @@ export default function App() {
                           <span className="tl-date">{fmtDate(item.date)}</span>
                           <span className={`chip chip-${item.type}`}>{TYPE_LABELS[item.type] || "Item"}</span>
                           <span className="tl-title">{item.title}</span>
-                          <span className="tl-course">{item.course}</span>
+                          <span className="tl-course">{courseLabel(item)}</span>
                           {item.weight > 0 && <span className="tl-weight">{item.weight}%</span>}
                         </li>
                       ))}
@@ -324,12 +327,12 @@ export default function App() {
                   </div>
                 )}
 
-                {semester.courses.map((course, ci) => (
+                {courses.map((course, ci) => (
                   <div className="panel" key={ci}>
                     <h4>
                       {course.code && <span className="course-code">{course.code}</span>}
                       {course.name || "Course"}
-                      <span className="course-weight">{Math.round(courseWeight(course))}% of the grade accounted for</span>
+                      <span className="course-weight">{Math.round(totalWeight(course.items))}% of the grade accounted for</span>
                     </h4>
                     <div className="table-wrap">
                       <table>
@@ -343,7 +346,7 @@ export default function App() {
                           </tr>
                         </thead>
                         <tbody>
-                          {assessmentsOf(course).map((item, ii) => (
+                          {course.items.map((item, ii) => (
                             <tr key={ii}>
                               <td>{item.title}</td>
                               <td><span className={`chip chip-${item.type}`}>{TYPE_LABELS[item.type] || "Item"}</span></td>
@@ -366,7 +369,7 @@ export default function App() {
                         <li key={i}>
                           <span className={`chip chip-${item.type}`}>{TYPE_LABELS[item.type] || "Item"}</span>
                           <span className="tl-title">{item.title}</span>
-                          <span className="tl-course">{item.course}</span>
+                          <span className="tl-course">{courseLabel(item)}</span>
                         </li>
                       ))}
                     </ul>

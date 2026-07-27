@@ -3,51 +3,43 @@ import Anthropic from "@anthropic-ai/sdk";
 // Structured extraction: course outline text in, organized semester out.
 // The schema guarantees the response is valid JSON matching the app's data model.
 
+// The schema is deliberately FLAT: one array of assessments, each carrying its own
+// course code and name, rather than assessments nested inside courses. A nested
+// array-of-objects-inside-array-of-objects came back with the inner array always
+// empty and neighbouring string fields filled with run-on fragments of the outline.
+// The app groups these back into courses client-side.
 const SEMESTER_SCHEMA = {
   type: "object",
   properties: {
-    courses: {
+    assessments: {
       type: "array",
+      description: "Every graded or dated item across every course in the outline: assignments, tests, exams, labs, quizzes, projects, participation.",
       items: {
         type: "object",
         properties: {
-          code: { type: "string", description: "Course code as written in the outline, e.g. PSYC 101. Empty string if not stated." },
-          name: { type: "string", description: "Course title. Empty string if not stated." },
-          term: { type: "string", description: "Term or semester exactly as stated, e.g. Fall 2026. Empty string otherwise. Never repeat the value or append the class schedule." },
-          // Named `assessments`, not `items`: a property named `items` collides with the
-          // JSON Schema `items` keyword during schema compilation, which silently returned
-          // an empty array and leaked schema fragments into neighbouring fields.
-          assessments: {
-            type: "array",
-            description: "Every graded or dated item in the outline: assignments, tests, labs, quizzes, participation, projects.",
-            items: {
-              type: "object",
-              properties: {
-                title: { type: "string" },
-                type: {
-                  type: "string",
-                  enum: ["assignment", "test", "exam", "quiz", "lab", "project", "presentation", "participation", "reading", "other"],
-                },
-                date: { type: "string", description: "Due or scheduled date in YYYY-MM-DD. Empty string when the outline gives no date. Never invent a date." },
-                weight: { type: "number", description: "Percentage of final grade, 0-100. Use 0 when the outline gives no weight." },
-                notes: { type: "string", description: "Short clarifying detail from the outline: format, length, submission method. Empty string if none." },
-              },
-              required: ["title", "type", "date", "weight", "notes"],
-              additionalProperties: false,
-            },
+          course_code: { type: "string", description: "Course code as written, e.g. PSYC 210. Empty string if not stated." },
+          course_name: { type: "string", description: "Course title, e.g. Cognitive Psychology. Empty string if not stated." },
+          title: { type: "string", description: "Name of this single item, e.g. Midterm test." },
+          type: {
+            type: "string",
+            enum: ["assignment", "test", "exam", "quiz", "lab", "project", "presentation", "participation", "reading", "other"],
           },
+          date: { type: "string", description: "Due or scheduled date in YYYY-MM-DD. Empty string when the outline gives no date. Never invent a date." },
+          weight: { type: "number", description: "Percentage of final grade, 0-100. Use 0 when the outline gives no weight." },
+          notes: { type: "string", description: "Short clarifying detail from the outline: format, length, submission method. Empty string if none." },
         },
-        required: ["code", "name", "term", "assessments"],
+        required: ["course_code", "course_name", "title", "type", "date", "weight", "notes"],
         additionalProperties: false,
       },
     },
+    term: { type: "string", description: "Term or semester if the outline states one, e.g. Fall 2026. Empty string otherwise." },
     warnings: {
       type: "array",
       description: "Anything ambiguous or missing the student should double-check: weights that do not sum to 100, undated items, unclear grading language.",
       items: { type: "string" },
     },
   },
-  required: ["courses", "warnings"],
+  required: ["assessments", "term", "warnings"],
   additionalProperties: false,
 } as const;
 
@@ -86,9 +78,10 @@ export default async (req: Request) => {
         format: { type: "json_schema", schema: SEMESTER_SCHEMA },
       },
       system:
-        "You extract structure from university course outlines. Every graded or dated item becomes one entry in that course's assessments array, with a date, a weight, and a type. " +
+        "You extract structure from university course outlines. Every graded or dated item in the outline becomes exactly one entry in the assessments array, with its own course code, course name, date, weight, and type. " +
         "Be faithful to the outline: never invent dates, weights, or items that are not there. Resolve relative dates (like Week 5) only when the outline itself gives enough information to do so, and note the assumption in warnings. " +
-        "If the text contains more than one course, return one course entry per course.",
+        "If the text contains more than one course, put every course's items in the same flat array and set the course fields on each entry. " +
+        "Write warnings as plain sentences a student would understand. Do not use em dashes anywhere in your output.",
       messages: [
         {
           role: "user",
