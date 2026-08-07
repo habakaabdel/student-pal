@@ -9,6 +9,8 @@
 [[headers]]
   for = "/*"
   [headers.values]
-    X-Frame-Options = "DENY"
+    # frame-ancestors instead of X-Frame-Options: the students page on
+    # alignmentandintegration.com embeds this app, and nobody else may.
+    Content-Security-Policy = "frame-ancestors 'self' https://alignmentandintegration.com"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"

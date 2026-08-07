@@ -137,7 +137,12 @@ export default function App() {
   const [semester, setSemester] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [dark, setDark] = useState(null);
+  // ?theme=light|dark pins the theme, for the page on alignmentandintegration.com
+  // that embeds this app in a frame. Null keeps following the OS setting.
+  const [dark, setDark] = useState(() => {
+    const t = new URLSearchParams(window.location.search).get("theme");
+    return t === "light" ? false : t === "dark" ? true : null;
+  });
   const resultsRef = useRef(null);
 
   useEffect(() => {
