@@ -1,47 +1,56 @@
 # Student Pal
 
-Paste your course outlines once, get your whole semester organized: every assignment, test, and lab as one item with a date, a weight, and a type.
+A clickable prototype of Student Pal in the middle of a term. The student in the demo has been using the app for seven months and is in week 8 of 13 of her second semester, which is the state the product spends most of its life in: the longer it runs, the more it holds, and the more useful every answer gets.
 
-Live at [student-pal.netlify.app](https://student-pal.netlify.app). First product feature of the student portal line at Alignment Integration.
+Live at [student-pal.netlify.app](https://student-pal.netlify.app). First product of the PAL line at Alignment Integration. The students page on [alignmentandintegration.com](https://alignmentandintegration.com/students/) embeds this app in a frame using `?theme=light`.
 
-The "Student portal" tile on alignmentandintegration.com used to open this page. Since 2026-07-27 it opens [pocket-student.netlify.app](https://pocket-student.netlify.app) instead, the fuller clickable demo with the hold-to-talk mic. Nothing public links here at the moment; this is the working product build, not the shop window.
+## What the demo shows
+
+Five surfaces, all running on one sample semester:
+
+- **Today**: what is due, what moved during the term, where the student has to be, and how the term is going.
+- **Courses**: five courses, each with deadlines, weight coverage, a dated changes log, notes taken in class, and the standing so far. One course opens onto last semester's record, which is what makes the answers in Ask work.
+- **Ask**: hold to talk or type. Eight written exchanges, every one of them reaching back into last term as well as this week.
+- **Getting there**: a mock map panel for building to building travel, walking first, transit as the alternative.
+- **On campus**: the university's own events, with the ones that touch this student's world called out.
+
+Everything is sample data. The student, the courses, the university and the events are invented.
 
 ## Stack
 
-- Vite + React front end. The whole page is `src/App.jsx` plus `src/App.css`.
-- Netlify Function back end: `netlify/functions/parse-outline.mts`, served at `/api/parse-outline`.
-- Needs `ANTHROPIC_API_KEY` set on the Netlify site for the parser to work.
-- Supabase (accounts, saved semesters) planned; deliberately not wired in yet.
+- Vite + React. No router, no state library, no network at runtime.
+- All sample data lives in one file, `src/data/semester.js`. Change the term there and the whole demo follows.
+- Design system in `src/styles/tokens.css`: colour, type scale, spacing, radius, motion, both themes.
+- Fonts are self hosted from `src/fonts` (Plus Jakarta Sans and IBM Plex Mono, both SIL Open Font Licence). The app makes zero external requests.
+- `netlify/functions/parse-outline.mts` is kept in the repo but nothing in the demo calls it. It was the back end for the retired outline paste UI.
+
+## Theme
+
+`?theme=light` or `?theme=dark` pins the theme, and the attribute is set before the first paint so an embed never flashes the wrong one. With no parameter the app follows the operating system, and the toggle in the header switches from wherever it currently sits.
+
+## Deep links
+
+A hash opens a surface directly: `#today`, `#courses`, `#ask`, `#map`, `#events`. The hash is written back with `replaceState`, so a page embedding this app never collects history entries.
 
 ## Run locally
 
 ```
 npm install
-netlify dev
+npm run dev
 ```
 
-`netlify dev` runs Vite plus the function together. Plain `npm run dev` serves the UI only and the parse call 404s.
+`npm run build` writes to `dist`, and `npm run preview` serves that build. `npm run lint` runs oxlint.
 
-**The parse call will not work locally.** The `ANTHROPIC_API_KEY` on the Netlify site is IP-bound, so calling it from anywhere else returns `403 mismatched_client_ip`. Local dev is for the page; test the parser against a deploy preview instead:
+## Deploy
 
-```
-netlify deploy --build --skip-functions-cache --alias test
-```
+Push to `main` and Netlify builds automatically, including a commit made in the GitHub web UI from a phone. Watch a build at [app.netlify.com/projects/student-pal/deploys](https://app.netlify.com/projects/student-pal/deploys).
 
-## Editing from any device
-
-Push to `main` and Netlify builds automatically. That includes editing a file in the GitHub web UI on a phone: commit to `main`, the build fires, the site updates in about a minute.
-
-Watch a build at [app.netlify.com/projects/student-pal/deploys](https://app.netlify.com/projects/student-pal/deploys).
-
-If a push ever stops producing a build, the cause is almost always that the Netlify GitHub App lost access to the repo, not the Netlify site config. Fix at github.com/settings/installations → Netlify → Configure → confirm `student-pal` is in the repository list. Until that is fixed, deploy by hand:
+If a push stops producing a build, the cause is almost always that the Netlify GitHub App lost access to the repo rather than the Netlify site config. Fix at github.com/settings/installations, Netlify, Configure, and confirm `student-pal` is in the repository list. Until then, deploy by hand:
 
 ```
 netlify deploy --build --prod --skip-functions-cache
 ```
 
-## How the parser is shaped
+## Do not change without checking the embed
 
-`parse-outline.mts` sends the outline to Claude with a JSON schema and returns one flat `assessments` array; each entry carries its own `course_code` and `course_name`. The client groups them back into courses in `groupByCourse()`.
-
-Keep that array flat. An earlier version nested assessments inside a courses array, and the nested array-of-objects-inside-array-of-objects came back empty on every request, with fragments of the outline leaking into neighbouring string fields. Flattening it fixed the extraction outright.
+`netlify.toml` carries `Content-Security-Policy: frame-ancestors 'self' https://alignmentandintegration.com`. That header is what lets the students page embed this app and stops anybody else doing it. X-Frame-Options must stay absent, because it would block the frame outright.
