@@ -28,7 +28,15 @@ Everything is sample data. The student, the courses, the university and the even
 
 ## Identity
 
-The app runs the Alignment Integration identity: warm paper, ink slate type, spruce green marks, hairline rules, monospace in the margins. The palette in `src/styles/tokens.css` is copied value for value from `alignmentandintegration.com`, and the header carries the Alignment Integration monogram.
+The app runs the Alignment Integration identity in the students voice: lilac paper, ink slate type, purple marks, hairline rules, monospace in the margins. The header carries the Alignment Integration monogram.
+
+`alignmentandintegration.com` runs one identity with a per audience accent, and the students page overrides three tokens off the base:
+
+```css
+body[data-theme="students"] { --paper: #f5f4f9; --mark: #5a3d9e; --mark-deep: #432b78; }
+```
+
+Those three are copied verbatim into `src/styles/tokens.css`, because the students page is the page that frames this app and the two have to read as one surface to somebody who never leaves it. Everything else is the base identity, with the supporting neutrals pulled cool so they sit under a lilac paper rather than the warm paper they were drawn for.
 
 ## Theme
 

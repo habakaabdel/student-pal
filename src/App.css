@@ -2072,7 +2072,7 @@ input {
   stroke-linejoin: round;
 }
 .bf-moment {
-  stroke: var(--second);
+  stroke: var(--trace-alt);
   stroke-width: 2.5;
   fill: none;
   stroke-linejoin: round;

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="Student Pal, by Alignment Integration">
-  <rect width="48" height="48" rx="11" fill="#f7f6f2"/>
-  <g transform="translate(24 24) scale(0.86) translate(-24 -24)" fill="#2d4a3e" stroke="#2d4a3e">
+  <rect width="48" height="48" rx="11" fill="#f5f4f9"/>
+  <g transform="translate(24 24) scale(0.86) translate(-24 -24)" fill="#5a3d9e" stroke="#5a3d9e">
     <path d="M35.5 6.4 A21 21 0 1 0 44.1 18.5" fill="none" stroke-width="2.5" stroke-linecap="round"/>
     <circle cx="41" cy="11.7" r="2.6" stroke="none"/>
     <path d="M24 38 C24 30 24 27 24 23" fill="none" stroke-width="2.7" stroke-linecap="round"/>

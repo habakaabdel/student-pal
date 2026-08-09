@@ -53,18 +53,38 @@
   color-scheme: light;
 
   /* ---------------------------------------------------------
-     The Alignment Integration palette, verbatim.
+     The Alignment Integration palette, in the students voice.
+
+     alignmentandintegration.com runs one identity with a per audience
+     accent, and the students page overrides three tokens:
+
+       body[data-theme="students"] { --paper: #f5f4f9;
+                                     --mark: #5a3d9e;
+                                     --mark-deep: #432b78; }
+
+     Those three are copied here verbatim, because the students page is the
+     page that frames this app and the two have to read as one surface to
+     someone who never leaves it. The rest of the sheet is the base identity:
+     ink slate type, hairline rules, monospace in the margins.
+
+     The supporting neutrals are the base ones pulled cool, so they sit under
+     a lilac paper rather than the warm paper they were drawn for.
      --------------------------------------------------------- */
-  --paper: #f7f6f2;
+  --paper: #f5f4f9;
   --panel: #ffffff;
-  --panel-deep: #f0eee7;
+  --panel-deep: #edebf3;
   --ink: #1c1d1c;
-  --ink-muted: #5e605d;
-  --mark: #2d4a3e;
-  --mark-deep: #1d332a;
-  --second: #3a5a40;
-  --line: #d8d6ce;
-  --line-strong: #717d76;
+  --ink-muted: #5c5a63;
+  --mark: #5a3d9e;
+  --mark-deep: #432b78;
+  --second: #6b4fae;
+  --line: #dcd9e4;
+  --line-strong: #78737f;
+
+  /* The second trace in the beam figure only. A separate hue from --mark on
+     purpose, which is the same call the parent site makes for --trace-raw:
+     two shades of one colour collapse two diagrams into one. */
+  --trace-alt: #2f4e7a;
 
   /* ---------------------------------------------------------
      The names this app's stylesheet reads, pointed at the
@@ -79,24 +99,24 @@
   /* ink-3 is the quietest type on the sheet. It is still 6.0:1 on paper, so
      it stays legal at 16px and below. Nothing lighter than this exists. */
   --ink-2: var(--ink-muted);
-  --ink-3: #6b6d69;
+  --ink-3: #69666f;
 
   /* Every border that bounds a control reads at 3:1 or better against both
      paper and panel, which is what WCAG 2.2 asks of a component boundary. */
   --line-2: var(--line-strong);
 
   --mark-ink: #ffffff;
-  --mark-soft: #e8ece8;
-  --mark-edge: #6f8579;
+  --mark-soft: #eee9f9;
+  --mark-edge: #8a72c4;
 
   /* Status colours, pulled toward the sheet so nothing shouts. Every one is
      checked against --paper and against --surface at 4.5:1 or better. */
-  --good: #2f6b4f;
-  --good-soft: #e4ede7;
+  --good: #1f6b4a;
+  --good-soft: #e4efe9;
   --warn: #7a5613;
   --warn-soft: #f2ecdd;
   --urgent: #963228;
-  --urgent-soft: #f5e6e3;
+  --urgent-soft: #f6e7e4;
 
   /* ---------------------------------------------------------
      Type
@@ -152,8 +172,8 @@
      Lift. Hairlines carry the structure here, so the shadows
      are the parent site's: barely there.
      --------------------------------------------------------- */
-  --shadow-1: 0 1px 2px rgba(29, 51, 42, 0.04), 0 12px 32px -12px rgba(29, 51, 42, 0.12);
-  --shadow-2: 0 18px 50px -22px rgba(29, 51, 42, 0.22);
+  --shadow-1: 0 1px 2px rgba(40, 24, 80, 0.04), 0 12px 32px -12px rgba(40, 24, 80, 0.12);
+  --shadow-2: 0 18px 50px -22px rgba(40, 24, 80, 0.22);
 
   --focus: var(--ink);
 }
