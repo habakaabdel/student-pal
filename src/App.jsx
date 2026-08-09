@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import "./App.css";
 
 import Icon from "./components/Icon.jsx";
@@ -7,6 +7,8 @@ import { Footer } from "./components/Bits.jsx";
 import Today from "./views/Today.jsx";
 import Courses from "./views/Courses.jsx";
 import Ask from "./views/Ask.jsx";
+import Talk from "./views/Talk.jsx";
+import Study from "./views/Study.jsx";
 import Navigate from "./views/Navigate.jsx";
 import Events from "./views/Events.jsx";
 import { student, term } from "./data/semester.js";
@@ -19,7 +21,16 @@ const TABS = [
   { id: "events", label: "On campus", short: "Campus", icon: "events" },
 ];
 
-const VIEW_IDS = ["today", "courses", "ask", "map", "events"];
+/*
+  Talk and Study are real surfaces with their own hash, so a link can point at
+  either, but neither takes a slot in the five button navigation. Talk opens
+  from the conversation button on Ask and from Today. Study opens from the
+  Study now button on Today and from the offers inside a conversation.
+*/
+const VIEW_IDS = ["today", "courses", "ask", "talk", "study", "map", "events"];
+
+/** The navigation button that stays lit while a satellite surface is open. */
+const TAB_FOR_VIEW = { talk: "ask", study: "today" };
 
 function viewFromHash() {
   const id = window.location.hash.replace("#", "");
@@ -27,40 +38,12 @@ function viewFromHash() {
 }
 
 export default function App() {
-  // A hash picks the opening surface, so a link can point straight at Ask.
-  // Written back with replaceState so the frame this app is embedded in never
-  // collects history entries.
+  // A hash picks the opening surface. Written back with replaceState so the
+  // frame this app is embedded in never collects history entries.
   const [view, setView] = useState(viewFromHash);
   const [openCode, setOpenCode] = useState(null);
 
-  // ?theme=light|dark pins the theme, which is what the students page on
-  // alignmentandintegration.com passes when it embeds this app in a frame.
-  // Null keeps following the operating system.
-  const [dark, setDark] = useState(() => {
-    const t = new URLSearchParams(window.location.search).get("theme");
-    return t === "light" ? false : t === "dark" ? true : null;
-  });
-
-  const [systemDark, setSystemDark] = useState(
-    () => window.matchMedia("(prefers-color-scheme: dark)").matches,
-  );
-
   const mainRef = useRef(null);
-
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    const onChange = (e) => setSystemDark(e.matches);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
-
-  useEffect(() => {
-    if (dark === null) {
-      document.documentElement.removeAttribute("data-theme");
-      return;
-    }
-    document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
-  }, [dark]);
 
   useLayoutEffect(() => {
     const el = mainRef.current;
@@ -81,21 +64,17 @@ export default function App() {
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
 
-  function toggleTheme() {
-    setDark((prev) => (prev === null ? !systemDark : !prev));
-  }
-
-  function go(next) {
+  const go = useCallback((next) => {
     setOpenCode(null);
     setView(next);
-  }
+  }, []);
 
-  function openCourse(code) {
+  const openCourse = useCallback((code) => {
     setOpenCode(code);
     setView("courses");
-  }
+  }, []);
 
-  const isDarkNow = dark === null ? systemDark : dark;
+  const litTab = TAB_FOR_VIEW[view] || view;
 
   return (
     <div className="app">
@@ -105,17 +84,12 @@ export default function App() {
 
       <header className="topbar">
         <Wordmark sub={`${term.label}, week ${term.week} of ${term.weeks}`} />
-        <div className="topbar-right">
-          <span className="who">
-            <b>{student.name}</b>
-            <small>
-              {student.year}, using Student Pal since {student.usingSince}
-            </small>
-          </span>
-          <button type="button" className="icon-btn" onClick={toggleTheme} aria-label="Switch between light and dark">
-            <Icon name={isDarkNow ? "sun" : "moon"} size={19} />
-          </button>
-        </div>
+        <span className="who">
+          <b>{student.name}</b>
+          <small>
+            {student.year} {student.program}, using Student Pal since {student.usingSince}
+          </small>
+        </span>
       </header>
 
       <div className="shell">
@@ -125,8 +99,8 @@ export default function App() {
               <li key={t.id}>
                 <button
                   type="button"
-                  className={`rail-btn ${view === t.id ? "is-on" : ""}`}
-                  aria-current={view === t.id ? "page" : undefined}
+                  className={`rail-btn ${litTab === t.id ? "is-on" : ""}`}
+                  aria-current={litTab === t.id ? "page" : undefined}
                   onClick={() => go(t.id)}
                 >
                   <Icon name={t.icon} size={21} />
@@ -142,7 +116,9 @@ export default function App() {
           <div className="main-inner">
             {view === "today" && <Today go={go} openCourse={openCourse} />}
             {view === "courses" && <Courses openCode={openCode} openCourse={setOpenCode} />}
-            {view === "ask" && <Ask />}
+            {view === "ask" && <Ask go={go} />}
+            {view === "talk" && <Talk go={go} />}
+            {view === "study" && <Study go={go} />}
             {view === "map" && <Navigate />}
             {view === "events" && <Events />}
             <Footer />
@@ -156,8 +132,8 @@ export default function App() {
             <li key={t.id}>
               <button
                 type="button"
-                className={`dock-btn ${view === t.id ? "is-on" : ""}`}
-                aria-current={view === t.id ? "page" : undefined}
+                className={`dock-btn ${litTab === t.id ? "is-on" : ""}`}
+                aria-current={litTab === t.id ? "page" : undefined}
                 onClick={() => go(t.id)}
               >
                 <Icon name={t.icon} size={21} />

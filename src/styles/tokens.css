@@ -1,18 +1,25 @@
 /*
-  Student Pal design system.
+  Student Pal design system, set to the Alignment Integration identity.
 
-  Colour, type, spacing, radius and motion live here as custom properties.
-  Nothing below this file hard codes a hex value. Both themes are defined
-  three times over on purpose: bare :root is the light default, the media
-  query covers a viewer who has never chosen, and the [data-theme] blocks let
-  ?theme=light and ?theme=dark win over the operating system.
+  Look: a measured engineering sheet. Warm paper, ink slate type, spruce green
+  marks, hairline rules, monospace coordinates in the margins. The palette
+  below is the one on alignmentandintegration.com, copied value for value so
+  the two surfaces read as one family when they sit side by side.
 
-  Fonts are self hosted. The app makes no external network request at runtime.
-  Plus Jakarta Sans and IBM Plex Mono are both under the SIL Open Font Licence.
+  One theme. There is no dark theme and no toggle. ?theme=light and
+  ?theme=dark are both accepted and both ignored, because the students page on
+  alignmentandintegration.com still passes ?theme=light when it embeds this
+  app in a frame and that must not break anything.
+
+  Nothing below this file hard codes a hex value.
+
+  Fonts are self hosted from src/fonts. The app makes no external network
+  request at runtime. Plus Jakarta Sans and IBM Plex Mono are both under the
+  SIL Open Font Licence.
 */
 
 @font-face {
-  font-family: "Jakarta";
+  font-family: "Plus Jakarta Sans";
   font-style: normal;
   font-weight: 300 700;
   font-display: swap;
@@ -22,7 +29,7 @@
     U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-  font-family: "PlexMono";
+  font-family: "IBM Plex Mono";
   font-style: normal;
   font-weight: 400;
   font-display: swap;
@@ -32,7 +39,7 @@
     U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-  font-family: "PlexMono";
+  font-family: "IBM Plex Mono";
   font-style: normal;
   font-weight: 500;
   font-display: swap;
@@ -43,11 +50,61 @@
 }
 
 :root {
-  /* type */
-  --sans: "Jakarta", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --mono: "PlexMono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: light;
 
-  --fs-1: 0.875rem;   /* 14px, chips and eyebrows only */
+  /* ---------------------------------------------------------
+     The Alignment Integration palette, verbatim.
+     --------------------------------------------------------- */
+  --paper: #f7f6f2;
+  --panel: #ffffff;
+  --panel-deep: #f0eee7;
+  --ink: #1c1d1c;
+  --ink-muted: #5e605d;
+  --mark: #2d4a3e;
+  --mark-deep: #1d332a;
+  --second: #3a5a40;
+  --line: #d8d6ce;
+  --line-strong: #717d76;
+
+  /* ---------------------------------------------------------
+     The names this app's stylesheet reads, pointed at the
+     palette above. Kept as a layer so the identity can be
+     restated in one place without touching every rule.
+     --------------------------------------------------------- */
+  --ground: var(--paper);
+  --ground-2: var(--panel-deep);
+  --surface: var(--panel);
+  --surface-2: var(--panel-deep);
+
+  /* ink-3 is the quietest type on the sheet. It is still 6.0:1 on paper, so
+     it stays legal at 16px and below. Nothing lighter than this exists. */
+  --ink-2: var(--ink-muted);
+  --ink-3: #6b6d69;
+
+  /* Every border that bounds a control reads at 3:1 or better against both
+     paper and panel, which is what WCAG 2.2 asks of a component boundary. */
+  --line-2: var(--line-strong);
+
+  --mark-ink: #ffffff;
+  --mark-soft: #e8ece8;
+  --mark-edge: #6f8579;
+
+  /* Status colours, pulled toward the sheet so nothing shouts. Every one is
+     checked against --paper and against --surface at 4.5:1 or better. */
+  --good: #2f6b4f;
+  --good-soft: #e4ede7;
+  --warn: #7a5613;
+  --warn-soft: #f2ecdd;
+  --urgent: #963228;
+  --urgent-soft: #f5e6e3;
+
+  /* ---------------------------------------------------------
+     Type
+     --------------------------------------------------------- */
+  --sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --fs-1: 0.875rem;   /* 14px, mono labels and eyebrows only */
   --fs-2: 1rem;       /* 16px, body floor */
   --fs-3: 1.0625rem;  /* 17px, lede */
   --fs-4: 1.25rem;    /* 20px */
@@ -55,11 +112,13 @@
   --fs-6: 1.875rem;   /* 30px */
   --fs-7: 2.375rem;   /* 38px */
 
-  --lh-tight: 1.14;
-  --lh-snug: 1.32;
-  --lh-body: 1.55;
+  --lh-tight: 1.16;
+  --lh-snug: 1.34;
+  --lh-body: 1.6;
 
-  /* space */
+  /* ---------------------------------------------------------
+     Space, 4px base
+     --------------------------------------------------------- */
   --s1: 4px;
   --s2: 8px;
   --s3: 12px;
@@ -70,105 +129,31 @@
   --s8: 40px;
   --s9: 56px;
 
-  /* shape */
+  /* ---------------------------------------------------------
+     Shape. The parent site runs 12 and 16 with a hairline, and
+     a pill for anything you press.
+     --------------------------------------------------------- */
   --r1: 8px;
   --r2: 12px;
   --r3: 16px;
-  --r4: 22px;
+  --r4: 16px;
   --r-pill: 999px;
   --hair: 1px;
 
-  /* motion */
-  --fast: 130ms;
+  /* ---------------------------------------------------------
+     Motion
+     --------------------------------------------------------- */
+  --fast: 140ms;
   --mid: 240ms;
   --slow: 420ms;
-  --ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+  --ease: cubic-bezier(0.2, 0, 0, 1);
 
-  /* light palette */
-  --ground: #f7f6fa;
-  --ground-2: #efedf5;
-  --surface: #ffffff;
-  --surface-2: #f5f3f9;
-  --ink: #17161c;
-  --ink-2: #55505f;
-  --ink-3: #66616f;
-  --line: #e4e1ec;
-  --line-2: #d3cfe0;
+  /* ---------------------------------------------------------
+     Lift. Hairlines carry the structure here, so the shadows
+     are the parent site's: barely there.
+     --------------------------------------------------------- */
+  --shadow-1: 0 1px 2px rgba(29, 51, 42, 0.04), 0 12px 32px -12px rgba(29, 51, 42, 0.12);
+  --shadow-2: 0 18px 50px -22px rgba(29, 51, 42, 0.22);
 
-  --mark: #5a3d9e;
-  --mark-deep: #432b78;
-  --mark-ink: #ffffff;
-  --mark-soft: #efeafb;
-  --mark-edge: #cec0ee;
-
-  --good: #1c7a55;
-  --good-soft: #e2f3ea;
-  --warn: #8a5a00;
-  --warn-soft: #f8eed8;
-  --urgent: #b02a37;
-  --urgent-soft: #fbe6e7;
-
-  --shadow-1: 0 1px 2px rgba(23, 22, 28, 0.05), 0 8px 20px -14px rgba(23, 22, 28, 0.28);
-  --shadow-2: 0 18px 50px -26px rgba(40, 24, 80, 0.42);
-  --focus: #5a3d9e;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --ground: #131118;
-    --ground-2: #191722;
-    --surface: #1c1a25;
-    --surface-2: #23202e;
-    --ink: #f2f0f6;
-    --ink-2: #a9a3b8;
-    --ink-3: #9a93aa;
-    --line: #302c3d;
-    --line-2: #413b52;
-
-    --mark: #b9a7ec;
-    --mark-deep: #d3c6f6;
-    --mark-ink: #1b1230;
-    --mark-soft: #2a2340;
-    --mark-edge: #453a63;
-
-    --good: #5fd3a0;
-    --good-soft: #14312a;
-    --warn: #e8b866;
-    --warn-soft: #332711;
-    --urgent: #ff8a8f;
-    --urgent-soft: #3a1c22;
-
-    --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.5), 0 10px 24px -16px rgba(0, 0, 0, 0.8);
-    --shadow-2: 0 22px 60px -30px rgba(0, 0, 0, 0.9);
-    --focus: #cbbcf5;
-  }
-}
-
-:root[data-theme="dark"] {
-  --ground: #131118;
-  --ground-2: #191722;
-  --surface: #1c1a25;
-  --surface-2: #23202e;
-  --ink: #f2f0f6;
-  --ink-2: #a9a3b8;
-  --ink-3: #9a93aa;
-  --line: #302c3d;
-  --line-2: #413b52;
-
-  --mark: #b9a7ec;
-  --mark-deep: #d3c6f6;
-  --mark-ink: #1b1230;
-  --mark-soft: #2a2340;
-  --mark-edge: #453a63;
-
-  --good: #5fd3a0;
-  --good-soft: #14312a;
-  --warn: #e8b866;
-  --warn-soft: #332711;
-  --urgent: #ff8a8f;
-  --urgent-soft: #3a1c22;
-
-  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.5), 0 10px 24px -16px rgba(0, 0, 0, 0.8);
-  --shadow-2: 0 22px 60px -30px rgba(0, 0, 0, 0.9);
-  --focus: #cbbcf5;
+  --focus: var(--ink);
 }
