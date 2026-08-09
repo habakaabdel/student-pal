@@ -4,7 +4,7 @@ import { SectionHead } from "../components/Bits.jsx";
 import { events, student } from "../data/semester.js";
 
 export default function Events() {
-  const [saved, setSaved] = useState(() => new Set(["ev-bio-night"]));
+  const [saved, setSaved] = useState(() => new Set(["ev-shop-training"]));
 
   function toggle(id) {
     setSaved((prev) => {

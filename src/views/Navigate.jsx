@@ -16,7 +16,7 @@ function MapCanvas() {
         viewBox="0 0 1000 400"
         className="mapsvg"
         role="img"
-        aria-label="A route from Hartley Hall to the Meridian Building, nine minutes on foot"
+        aria-label="A route from the Ashgrove Science Centre to Thistlewood Engineering, eight minutes on foot"
       >
         <rect width="1000" height="400" className="m-ground" />
 
@@ -55,11 +55,11 @@ function MapCanvas() {
           <circle cx="825" cy="266" r="7" className="m-pin-core" />
         </g>
 
-        <text x="92" y="88" className="m-label">Hartley Hall</text>
-        <text x="752" y="348" className="m-label">Meridian Building</text>
-        <text x="402" y="88" className="m-label m-label-quiet">The quad</text>
+        <text x="92" y="88" className="m-label">Ashgrove</text>
+        <text x="752" y="348" className="m-label">Thistlewood</text>
+        <text x="402" y="88" className="m-label m-label-quiet">The green</text>
         <text x="666" y="196" className="m-label m-label-quiet" transform="rotate(90 666 196)">
-          Ellis Walk
+          Foundry Walk
         </text>
 
         <g className="m-scale">
@@ -144,12 +144,12 @@ export default function Navigate() {
           <li>
             <b>{from.code}</b>
             <span>{from.room}</span>
-            <small>Entered by you, updated when the room changed on 8 March</small>
+            <small>Entered by you at the start of term</small>
           </li>
           <li>
             <b>{to.code}</b>
             <span>{to.room}</span>
-            <small>Entered by you at the start of term</small>
+            <small>Entered by you, updated when the room changed on 8 March</small>
           </li>
         </ul>
         <p className="bounds">

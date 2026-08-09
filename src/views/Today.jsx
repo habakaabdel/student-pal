@@ -9,6 +9,7 @@ import {
   recentChanges,
   recentClassNotes,
   student,
+  studySession,
   term,
   todaySchedule,
   upcoming,
@@ -38,6 +39,36 @@ function WeekBar() {
   );
 }
 
+/* The one prominent action on this surface. It states what it picked and why
+   before you press it, because the reasoning is the product. */
+function StudyNow({ go }) {
+  return (
+    <section className="studynow" aria-labelledby="h-studynow">
+      <div className="studynow-body">
+        <p className="eyebrow">Study now</p>
+        <h2 id="h-studynow">
+          {studySession.headline} <span>{studySession.topic}.</span>
+        </h2>
+        <ul className="because">
+          {studySession.because.map((line, i) => (
+            <li key={i}>
+              <Icon name="spark" size={15} />
+              {line}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="studynow-act">
+        <button type="button" className="btn btn-go btn-big" onClick={() => go("study")}>
+          Start the session
+          <Icon name="next" size={19} />
+        </button>
+        <p className="studynow-meta">About {studySession.minutes} minutes, three parts, five questions.</p>
+      </div>
+    </section>
+  );
+}
+
 export default function Today({ go, openCourse }) {
   const next = upcoming(5);
   const changes = recentChanges(3);
@@ -51,8 +82,8 @@ export default function Today({ go, openCourse }) {
           Week {term.week} of {term.weeks}, and two things land tomorrow.
         </h1>
         <p className="lede">
-          {student.name.split(" ")[0]}, you have been running this term for seven weeks. Here is what moved,
-          what is close, and where you have to be today.
+          {student.name.split(" ")[0]}, you have been running this term for eight weeks. Here is what moved, what
+          is close, and where you have to be today.
         </p>
         <WeekBar />
         <p className="weekbar-key">
@@ -60,6 +91,8 @@ export default function Today({ go, openCourse }) {
           was {term.readingWeek}, and the term ends {longDate(term.ends).replace("Friday ", "")}.
         </p>
       </header>
+
+      <StudyNow go={go} />
 
       <section className="card card-flag" aria-labelledby="h-changed">
         <SectionHead
@@ -133,7 +166,9 @@ export default function Today({ go, openCourse }) {
                 {progress.averageThisTerm}
                 <small>%</small>
               </b>
-              <span>Average on returned work, up {progress.averageThisTerm - progress.averageLastTerm} from last term</span>
+              <span>
+                Average on returned work, up {progress.averageThisTerm - progress.averageLastTerm} from last term
+              </span>
               <Meter
                 value={progress.averageThisTerm}
                 max={100}
@@ -166,16 +201,29 @@ export default function Today({ go, openCourse }) {
         </ul>
       </section>
 
-      <button type="button" className="ask-nudge" onClick={() => go("ask")}>
-        <span className="ask-nudge-ic" aria-hidden="true">
-          <Icon name="spark" size={18} />
-        </span>
-        <span>
-          <b>Ask about any of this</b>
-          <small>Seven months of your work is in here. Try "am I ready for the midterm".</small>
-        </span>
-        <Icon name="next" size={18} />
-      </button>
+      <div className="nudges">
+        <button type="button" className="ask-nudge" onClick={() => go("talk")}>
+          <span className="ask-nudge-ic" aria-hidden="true">
+            <Icon name="mic" size={18} />
+          </span>
+          <span>
+            <b>Talk to it out loud</b>
+            <small>Hold the button and ask. Try "am I ready for the Mechanics midterm".</small>
+          </span>
+          <Icon name="next" size={18} />
+        </button>
+
+        <button type="button" className="ask-nudge" onClick={() => go("ask")}>
+          <span className="ask-nudge-ic" aria-hidden="true">
+            <Icon name="ask" size={18} />
+          </span>
+          <span>
+            <b>Or type a question</b>
+            <small>Seven months of your work is in here, including last term.</small>
+          </span>
+          <Icon name="next" size={18} />
+        </button>
+      </div>
     </div>
   );
 }

@@ -70,6 +70,21 @@ function CourseDetail({ course, back }) {
         </section>
       )}
 
+      {course.team && (
+        <section className="card card-team" aria-labelledby="h-team">
+          <SectionHead id="h-team" title={course.team.name} aside="Team project" />
+          <ul className="team">
+            {course.team.members.map((m, i) => (
+              <li key={i} className={m.name === "You" ? "is-you" : ""}>
+                <b>{m.name}</b>
+                <span>{m.role}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="under">{course.team.note}</p>
+        </section>
+      )}
+
       <div className="two-up">
         <section className="card" aria-labelledby="h-stand">
           <SectionHead id="h-stand" title="Standing so far" />
@@ -171,10 +186,10 @@ export default function Courses({ openCode, openCourse }) {
     <div className="view">
       <header className="page-head">
         <p className="eyebrow">{term.short}</p>
-        <h1>Five courses, and the two terms behind them.</h1>
+        <h1>Five courses, and the term behind them.</h1>
         <p className="lede">
           Each course carries its own deadlines, its changes, and everything you wrote down in class. Open one to
-          see where the grade actually sits.
+          see where the grade actually sits, and what it is built on from last term.
         </p>
       </header>
 
