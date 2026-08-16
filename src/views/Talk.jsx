@@ -119,6 +119,26 @@ export default function Talk({ go }) {
 
   const canSpeak = typeof window !== "undefined" && "speechSynthesis" in window;
 
+  /* An utterance with no voice set plays the platform's first default, which
+     is usually the old robotic one. Every platform ships something better
+     behind getVoices(): Edge marks its neural voices "Natural", macOS and iOS
+     mark theirs "Premium"/"Enhanced", and Chrome's Google network voices beat
+     its local default. Scored once the list is non-empty. */
+  const voiceScore = (v) => {
+    if (/natural/i.test(v.name)) return 5;
+    if (/premium|enhanced/i.test(v.name)) return 4;
+    if (/^google/i.test(v.name)) return 3;
+    if (/samantha/i.test(v.name)) return 2;
+    return v.default ? 1 : 0;
+  };
+  const bestVoice = () => {
+    const list = window.speechSynthesis.getVoices();
+    if (!list.length) return null;
+    const english = list.filter((v) => v.lang?.toLowerCase().startsWith("en"));
+    const pool = english.length ? english : list;
+    return pool.reduce((best, v) => (voiceScore(v) > voiceScore(best) ? v : best));
+  };
+
   /* Voices arrive asynchronously in some browsers. Ask once, listen for the
      change event, and give up after a moment so the note is only shown when
      there really is nothing to speak with. */
@@ -231,11 +251,16 @@ export default function Talk({ go }) {
       }
 
       setSpeaking(true);
+      const voice = bestVoice();
       chunks.forEach((chunk, i) => {
         const u = new SpeechSynthesisUtterance(chunk);
         u.rate = 1;
         u.pitch = 1;
         u.lang = "en-CA";
+        if (voice) {
+          u.voice = voice;
+          u.lang = voice.lang;
+        }
         u.onboundary = (e) => {
           if (typeof e.charIndex !== "number") return;
           base = offsets[i] + e.charIndex;
